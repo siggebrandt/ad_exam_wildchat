@@ -1,10 +1,12 @@
 package controllers;
 
-import communication.UDPChatCommunicator;
-import communication.WebSocketCommunicator;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+import communication.ChatCommunicator;
+import communication.ChatObserver;
+import communication.UDPChatCommunicator;
+import communication.WebSocketCommunicator;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
@@ -17,11 +19,13 @@ import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 
 /**
- * FXML Controller class
+ * FXML Controller class for the main chat window. Observes a ChatCommunicator
+ * to display incoming messages and errors, and switches communication strategy
+ * based on user selection.
  *
- * @author Martin
+ * @author Sigge
  */
-public class MainWindowController implements Initializable {
+public class MainWindowController implements Initializable, ChatObserver {
 
     @FXML
     public TextArea txtAreaChat;
@@ -31,13 +35,7 @@ public class MainWindowController implements Initializable {
     public TextField txtName;
     @FXML
     public ToggleGroup gg;
-
-    // ------------- Deluppgift A test:
-    // Change what line is commented to change communicator:
-
-    //private WebSocketCommunicator _communicator = new WebSocketCommunicator(this);
-    private UDPChatCommunicator _communicator = new UDPChatCommunicator(this);
-    // -------------
+    private ChatCommunicator _communicator = new UDPChatCommunicator();
 
     /**
      * Initializes the controller class.
@@ -47,6 +45,7 @@ public class MainWindowController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        _communicator.addObserver(this);
         _communicator.startListening();
         addRadioButtonListener();
     }
@@ -56,12 +55,9 @@ public class MainWindowController implements Initializable {
      *
      * @param message The received message.
      */
-    public void receiveMessage(String message) {
-        //Platform.runLater takes you back to the javaFX thread.
-        //This is needed in some JVM's depending on how it handles "threading"
-        //in the communicator classes.
+    @Override
+    public void onMessageReceived(String message) {
         Platform.runLater(() -> {
-            //Here is the code that actually runs when receivedMessage gets called
             txtAreaChat.setText(txtAreaChat.getText() + "\n" + message);
         });
     }
@@ -71,7 +67,8 @@ public class MainWindowController implements Initializable {
      *
      * @param e
      */
-    public void error(Exception e) {
+    @Override
+    public void onError(Exception e) {
         showAlert("An error has occured and the application will close: \n" + e.getMessage(), "Error Error!");
         System.exit(1);
     }
@@ -83,7 +80,18 @@ public class MainWindowController implements Initializable {
         gg.selectedToggleProperty().addListener((ObservableValue<? extends Toggle> ov, Toggle t, Toggle t1) -> {
             RadioButton chk = (RadioButton) t1.getToggleGroup().getSelectedToggle(); // Cast object to radio button
             System.out.println("Selected Radio Button - " + chk.getText());
-            // TODO: probably want to make something with this..
+
+            _communicator.removeObserver(this);
+            _communicator.stopListening();
+
+            if (chk.getText().equals("WebSocket")) {
+                _communicator = new WebSocketCommunicator();
+            } else {
+                _communicator = new UDPChatCommunicator();
+            }
+
+            _communicator.addObserver(this);
+            _communicator.startListening();
         });
     }
 
@@ -111,11 +119,7 @@ public class MainWindowController implements Initializable {
      * Send current message to all users.
      */
     private void sendMessage(String name, String message) {
-        try {
-            _communicator.sendChatMessage(name, message);
-        } catch (Exception e) {
-            this.error(e);
-        }
+        _communicator.sendChatMessage(name, message);
     }
 
     private void showAlert(String message, String title) {
@@ -130,5 +134,4 @@ public class MainWindowController implements Initializable {
             alert.showAndWait();
         });
     }
-
 }

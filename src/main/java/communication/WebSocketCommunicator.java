@@ -1,24 +1,26 @@
 package communication;
 
-import controllers.MainWindowController;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.List;
+
 import io.socket.client.IO;
 import io.socket.client.Socket;
-import java.net.URISyntaxException;
 
 /**
  * The communicator handles the network traffic between all chat clients.
  * Messages are sent and received via the WebSocket.
- * 
- * @author Martin
+ *
+ * @author Sigge
  */
-public class WebSocketCommunicator {
+public class WebSocketCommunicator implements ChatCommunicator {
+
     //the server might be sleeping if not used in a while, first call can take up to a minute to get through.
     private final String WEB_SOCKET_ADDRESS = "https://work-58y8.onrender.com/";
     private Socket IOSocket;
-    private MainWindowController _chat = null;
+    private final List<ChatObserver> _observers = new ArrayList<>();
 
-    public WebSocketCommunicator(MainWindowController chat) {
-        this._chat = chat;
+    public WebSocketCommunicator() {
     }
 
     /**
@@ -26,31 +28,34 @@ public class WebSocketCommunicator {
      *
      * @param sender Name of the sender.
      * @param message Text message to send.
-     * @throws java.lang.Exception
      */
-    public void sendChatMessage(String sender, String message) throws Exception {
+    public void sendChatMessage(String sender, String message) {
 
         try {
             this.IOSocket.emit("message", sender + ": " + message);
         } catch (Exception e) {
-            throw e;
+            notifyError(e);
         }
     }
 
     /**
      * Start to listen for messages from other clients.
      */
+    @Override
     public void startListening() {
         try {
             this.listenForIncomingMessages();
         } catch (Exception e) {
-            _chat.error(e);
+            notifyError(e);
         }
     }
-    
-    public void stopListening() throws Exception {
-        IOSocket.disconnect();
-        IOSocket.close();
+
+    @Override
+    public void stopListening() {
+        if (IOSocket != null) {
+            IOSocket.disconnect();
+            IOSocket.close();
+        }
     }
 
     /**
@@ -61,12 +66,36 @@ public class WebSocketCommunicator {
             IOSocket = IO.socket(WEB_SOCKET_ADDRESS);
 
             IOSocket.on("message", (final Object... args) -> {
-                _chat.receiveMessage(args[0].toString());
+                notifyMessage(args[0].toString());
             });
             IOSocket.connect();
 
         } catch (URISyntaxException e) {
             throw e;
+        }
+    }
+
+    @Override
+    public void addObserver(ChatObserver observer) {
+        if (observer != null && !_observers.contains(observer)) {
+            _observers.add(observer);
+        }
+    }
+
+    @Override
+    public void removeObserver(ChatObserver observer) {
+        _observers.remove(observer);
+    }
+
+    private void notifyMessage(String message) {
+        for (ChatObserver observer : new ArrayList<>(_observers)) {
+            observer.onMessageReceived(message);
+        }
+    }
+
+    private void notifyError(Exception e) {
+        for (ChatObserver observer : new ArrayList<>(_observers)) {
+            observer.onError(e);
         }
     }
 
