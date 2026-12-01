@@ -76,8 +76,8 @@ public class UDPChatCommunicator implements Runnable, ChatCommunicator {
      * @param sender Name of the sender.
      * @param message Text message to send.
      */
+    @Override
     public void sendChatMessage(String sender, String message) {
-
         try (DatagramSocket socket = new DatagramSocket()) {
             String toSend = sender + ": " + message;
             byte[] b = toSend.getBytes();

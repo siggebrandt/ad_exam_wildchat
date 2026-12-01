@@ -30,7 +30,6 @@ public class WebSocketCommunicator implements ChatCommunicator {
      * @param message Text message to send.
      */
     public void sendChatMessage(String sender, String message) {
-
         try {
             this.IOSocket.emit("message", sender + ": " + message);
         } catch (Exception e) {

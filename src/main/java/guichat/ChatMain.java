@@ -1,6 +1,6 @@
 package guichat;
 
-
+import controllers.MainWindowController;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -9,12 +9,13 @@ import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
 
 /**
- * Entry point for the chat application. Loads the first view onto the stage and gets everything going.
- * 
+ * Entry point for the chat application. Loads the first view onto the stage and
+ * gets everything going.
+ *
  * @author Sigge
  */
 public class ChatMain extends Application {
-    
+
     @Override
     public void start(Stage stage) throws Exception {
         FXMLLoader rootView = new FXMLLoader(getClass().getResource("/fxml/main_window.fxml"));
@@ -26,6 +27,8 @@ public class ChatMain extends Application {
             Platform.exit();
             System.exit(0);
         });
+        // Gives you the possibility to reach the active controller class to do setup if you want.
+        MainWindowController activeViewController = rootView.getController();
         stage.show();
     }
 
@@ -35,5 +38,5 @@ public class ChatMain extends Application {
     public static void main(String[] args) {
         launch(args);
     }
-    
+
 }
