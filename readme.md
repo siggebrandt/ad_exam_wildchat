@@ -8,18 +8,16 @@ A small JavaFX chat where the user can switch between UDP multicast and WebSocke
 ![JavaFX](https://img.shields.io/badge/JavaFX-25-1B6EF3?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![Socket.io](https://img.shields.io/badge/Socket.io-010E1A?style=for-the-badge&logo=socketdotio&logoColor=white)
-![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ_IDEA-000000?style=for-the-badge&logo=intellijidea&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 
 ## About
 
-Individual course assignment for [Architecture and Design Patterns (2IS226)](https://www.uu.se/utbildning/kurs?query=2IS226) at Uppsala University. The assignment focuses on _Principles & Design Patterns 4 (A)_: making the JavaFX prototype functional by letting the user switch chat protocol at runtime and removing the direct coupling between the view and the network code. The solution uses Strategy for the protocol switch and Observer for delivering incoming messages and errors to the view. The report also explains how the work relates to the SOLID principles.
+Individual course assignment for **Architecture and Design Patterns (2IS226)** at Uppsala University. The assignment focuses on _Principles & Design Patterns_: making the JavaFX prototype functional by letting the user switch chat protocol at runtime and removing the direct coupling between the view and the network code. The solution uses Strategy for the protocol switch and Observer for delivering incoming messages and errors to the view.
 
 ## Run
 
 Start the app with Maven:
 
-```bash
+```
 mvn javafx:run
 ```
 
@@ -27,7 +25,7 @@ mvn javafx:run
 
 The app uses UDP multicast, which is not always enabled by default on macOS. See [Enabling multicast on macOS](https://blog.xnsio.com/2009/11/08/enabling-multicast-on-your-macos-unix/) for background. The usual fix is to add the multicast address to the wireless interface:
 
-```bash
+```
 sudo route -nv add -net 228.28.28.28 -interface en0
 ```
 
